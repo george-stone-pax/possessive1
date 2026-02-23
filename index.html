@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Possessive Pronouns Grocery Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- ВСТАВЛЯТЬ ССЫЛКИ НА КАРТИНКИ (ФОН) ИЗ GITHUB PAGES СЮДА --- */
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: url('https://i.pinimg.com/736x/91/be/2e/91be2ec3708febaeb129f30df93d2174.jpg') no-repeat center center fixed;
+            background-size: cover;
+            user-select: none;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Главный контейнер для масштабирования */
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center;
+            transition: transform 0.3s ease;
+        }
+
+        #game-content {
+            width: 100%;
+            height: 100%;
+            max-width: 1200px;
+            max-height: 800px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Анимации */
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .animate-bounce-in { animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        .price-tag {
+            background: #fff;
+            border: 2px solid #e5e7eb;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .price-tag:hover {
+            transform: translateY(-5px) rotate(-2deg);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: #fcd34d;
+            background-color: #fffbeb;
+        }
+
+        .price-tag::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 8px;
+            background-color: #d1d5db;
+            border-radius: 50%;
+        }
+
+        .character-emoji { font-size: 5rem; line-height: 1; }
+        .item-emoji { font-size: 4rem; line-height: 1; }
+        
+        .glass-panel {
+            background-color: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .theory-row:nth-child(even) { background-color: #f3f4f6; }
+        .theory-row:hover { background-color: #fef9c3; }
+    </style>
+</head>
+<body>
+
+    <script>
+        // ЗАЩИТА СТЕПИК
+        (function() {
+            const allowedDomains = ['stepik.org', 'welcome.stepik.org'];
+            const referrer = document.referrer;
+            const isInsideStepik = allowedDomains.some(domain => referrer.includes(domain));
+            
+            // Если нужно тестировать у себя на компьютере локально, можно закомментировать этот блок:
+            if (!isInsideStepik && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1" && window.location.hostname !== "") {
+                document.body.innerHTML = `
+                    <div style="background:#000; color:#fff; height:100vh; display:flex;
+                                flex-direction:column; align-items:center; justify-content:center;
+                                font-family:sans-serif; text-align:center; padding:20px;">
+                        <h1>⛔️ Доступ ограничен</h1>
+                        <p>Эта игра — часть платного курса. <br>
+                        Пожалуйста, вернитесь к обучению на Stepik.</p>
+                        <a href="https://stepik.org" style="color:#4ade80;">Перейти к курсу</a>
+                    </div>`;
+                window.stop();
+            }
+        })();
+    </script>
+
+    <button onclick="toggleFullscreen()" class="absolute top-4 right-4 z-50 bg-white/80 hover:bg-white text-3xl p-3 rounded-full shadow-lg backdrop-blur-sm transition border-2 border-slate-200">
+        ⛶
+    </button>
+
+    <div id="game-container">
+        <div id="game-content">
+            
+            <div id="start-screen" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+                <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center border-4 border-yellow-400 animate-bounce-in">
+                    <div class="text-6xl mb-2">🥦</div>
+                    <h1 class="text-4xl font-bold text-yellow-600 mb-2">Grocery Store</h1>
+                    <p class="text-gray-500 mb-4">Продуктовый магазин</p>
+                    
+                    <div class="bg-blue-50 p-4 rounded-xl mb-6 text-left border border-blue-200">
+                        <p class="font-bold text-blue-800 mb-2 text-lg">🎮 Как играть?</p>
+                        <ol class="list-decimal list-inside text-sm text-blue-700 space-y-1">
+                            <li>Посмотри на покупателя и его продукт.</li>
+                            <li>Вспомни, какое местоимение заменяет этого человека.</li>
+                            <li>Выбери правильный ценник, чтобы заполнить пропуск.</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="flex flex-col gap-3">
+                        <button onclick="toggleTheory()" class="w-full bg-blue-100 hover:bg-blue-200 text-blue-700 text-lg font-bold py-3 rounded-xl shadow-md border-2 border-blue-300 transition">
+                            📖 Сначала изучи теорию
+                        </button>
+                        <button id="start-btn" disabled onclick="startGame()" class="w-full bg-gray-300 text-gray-500 text-2xl font-bold py-4 rounded-xl shadow-lg cursor-not-allowed border-b-4 border-gray-400">
+                            🔒 Начать игру
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="theory-screen" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-slate-900/95 backdrop-blur-md p-4">
+                <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full relative overflow-hidden flex flex-col max-h-[90vh] animate-bounce-in">
+                    <div class="bg-yellow-400 p-4 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-white drop-shadow-md">Притяжательные местоимения</h2>
+                        <button onclick="toggleTheory()" class="text-white hover:text-yellow-100 text-3xl font-bold leading-none">&times;</button>
+                    </div>
+                    
+                    <div class="p-6 overflow-y-auto">
+                        <p class="text-slate-600 mb-4 text-center italic">Отвечают на вопрос: <b>"Чей? Чья? Чьё? Чьи?"</b></p>
+                        
+                        <div class="overflow-hidden rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700">
+                                        <th class="p-3 border-b">Кто?</th>
+                                        <th class="p-3 border-b">Чей?</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-slate-600">
+                                    <tr class="theory-row border-b">
+                                        <td class="p-3 font-bold text-blue-600">I <span class="text-xs text-gray-400 font-normal">(Я)</span></td>
+                                        <td class="p-3 font-bold text-green-600">My <span class="text-xs text-gray-400 font-normal">(Мой)</span></td>
+                                    </tr>
+                                    <tr class="theory-row border-b">
+                                        <td class="p-3 font-bold text-blue-600">You <span class="text-xs text-gray-400 font-normal">(Ты/Вы)</span></td>
+                                        <td class="p-3 font-bold text-green-600">Your <span class="text-xs text-gray-400 font-normal">(Твой/Ваш)</span></td>
+                                    </tr>
+                                    <tr class="theory-row border-b">
+                                        <td class="p-3 font-bold text-blue-600">He <span class="text-xs text-gray-400 font-normal">(Он)</span></td>
+                                        <td class="p-3 font-bold text-green-600">His <span class="text-xs text-gray-400 font-normal">(Его)</span></td>
+                                    </tr>
+                                    <tr class="theory-row border-b">
+                                        <td class="p-3 font-bold text-blue-600">She <span class="text-xs text-gray-400 font-normal">(Она)</span></td>
+                                        <td class="p-3 font-bold text-green-600">Her <span class="text-xs text-gray-400 font-normal">(Её)</span></td>
+                                    </tr>
+                                    <tr class="theory-row border-b">
+                                        <td class="p-3 font-bold text-blue-600">It <span class="text-xs text-gray-400 font-normal">(Оно)</span></td>
+                                        <td class="p-3 font-bold text-green-600">Its <span class="text-xs text-gray-400 font-normal">(Его/Её)</span></td>
+                                    </tr>
+                                    <tr class="theory-row border-b">
+                                        <td class="p-3 font-bold text-blue-600">We <span class="text-xs text-gray-400 font-normal">(Мы)</span></td>
+                                        <td class="p-3 font-bold text-green-600">Our <span class="text-xs text-gray-400 font-normal">(Наш)</span></td>
+                                    </tr>
+                                    <tr class="theory-row">
+                                        <td class="p-3 font-bold text-blue-600">They <span class="text-xs text-gray-400 font-normal">(Они)</span></td>
+                                        <td class="p-3 font-bold text-green-600">Their <span class="text-xs text-gray-400 font-normal">(Их)</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="p-4 border-t bg-gray-50 flex justify-center">
+                        <button onclick="unlockStart()" class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold py-3 px-8 rounded-xl shadow-md transition active:scale-95 text-lg">
+                            Всё понятно! 👍
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="game-ui" class="hidden w-full h-full flex flex-col p-4 relative justify-center">
+                <div class="flex justify-between items-center glass-panel p-3 mb-4 border-2 border-white/50 w-full">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">⭐</span>
+                        <span class="font-bold text-xl text-yellow-600">Score: <span id="score-display">0</span></span>
+                        <span class="text-gray-500 text-sm ml-4 bg-gray-100 px-3 py-1 rounded-full font-bold">Item: <span id="question-display">1</span>/<span id="total-display">15</span></span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-gray-100 rounded-full px-4 py-2 shadow-inner">
+                        <span class="text-xl">🔊</span>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="0.3" class="w-24 accent-yellow-500 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="flex-1 w-full flex flex-col items-center justify-center relative glass-panel p-8">
+                    <div class="relative w-full flex flex-col items-center justify-center mb-10">
+                        <div class="flex items-end gap-10 mb-8 animate-float">
+                            <div class="flex flex-col items-center">
+                                <span id="char-icon" class="character-emoji drop-shadow-xl">👨</span>
+                                <span id="char-label" class="bg-slate-800 text-white px-4 py-1.5 rounded-full text-lg mt-3 font-bold shadow-lg">He</span>
+                            </div>
+                            <div class="text-5xl text-gray-400 font-bold mb-8">➜</div>
+                            <div class="flex flex-col items-center">
+                                <span id="item-icon" class="item-emoji drop-shadow-xl">🍞</span>
+                                <div class="w-20 h-3 bg-black opacity-10 rounded-full mt-3 filter blur-sm"></div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white px-10 py-8 rounded-2xl shadow-xl border-b-4 border-slate-200 w-full max-w-2xl text-center relative">
+                            <div class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-yellow-400 text-white px-6 py-1.5 rounded-full text-sm font-bold tracking-wider uppercase shadow-md">Receipt</div>
+                            <h2 class="text-4xl md:text-5xl font-bold text-slate-700 leading-relaxed" id="sentence-text">
+                                This is <span class="inline-block w-28 border-b-4 border-dashed border-yellow-400 mx-2 text-center text-yellow-500">?</span> bread.
+                            </h2>
+                        </div>
+                    </div>
+
+                    <div id="options-container" class="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-4xl mt-4">
+                        </div>
+
+                    <div id="feedback" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-0 transition-opacity duration-300 z-10">
+                        <div id="feedback-icon" class="text-9xl drop-shadow-2xl filter">✅</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="explanation-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+                <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center animate-bounce-in border-4 border-red-400">
+                    <div class="text-6xl mb-4">📚</div>
+                    <h3 class="text-2xl font-bold text-red-500 mb-4">Давай разберемся!</h3>
+                    <div id="explanation-text" class="text-lg text-slate-700 mb-6 bg-red-50 p-4 rounded-xl border border-red-100">
+                        </div>
+                    <button onclick="closeExplanation()" class="w-full bg-blue-500 hover:bg-blue-600 text-white text-xl font-bold py-3 rounded-xl shadow-lg border-b-4 border-blue-700 active:scale-95 transition">
+                        Понятно, идём дальше!
+                    </button>
+                </div>
+            </div>
+
+            <div id="end-screen" class="hidden absolute inset-0 z-20 flex items-center justify-center bg-slate-900/90 backdrop-blur-sm p-4">
+                <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center animate-bounce-in relative">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">Смена окончена!</h2>
+                    <div class="text-6xl mb-4 mt-4" id="final-emoji">🏆</div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-xl mb-6 border border-yellow-200">
+                        <p class="text-gray-600">Твой результат:</p>
+                        <p class="text-5xl font-bold text-yellow-500 my-2"><span id="final-score">0</span>%</p>
+                        <p class="text-2xl font-bold text-slate-700">Оценка: <span id="final-grade" class="text-green-500">5</span></p>
+                    </div>
+
+                    <div class="flex gap-3 justify-center mb-4">
+                        <button onclick="toggleCriteria()" class="text-slate-500 hover:text-slate-800 underline text-sm font-semibold">
+                            Критерии оценки
+                        </button>
+                    </div>
+
+                    <button onclick="restartGame()" class="w-full bg-green-500 hover:bg-green-600 text-white text-xl font-bold py-3 rounded-xl shadow-lg transition transform active:scale-95 border-b-4 border-green-700 mb-4">
+                        Играть снова ↺
+                    </button>
+
+                    <button id="secret-word-btn" class="hidden w-full bg-purple-500 hover:bg-purple-600 text-white text-lg font-bold py-3 rounded-xl shadow-lg transition transform active:scale-95 border-b-4 border-purple-700" onclick="showSecret()">
+                        Показать СЕКРЕТНОЕ СЛОВО 🤫
+                    </button>
+                </div>
+            </div>
+
+            <div id="criteria-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center modal-overlay p-4 animate-fade-in" onclick="toggleCriteria()">
+                <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-sm w-full" onclick="event.stopPropagation()">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2">Критерии оценки</h3>
+                    <ul class="space-y-3">
+                        <li class="flex justify-between items-center">
+                            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full font-bold">5</span>
+                            <span class="text-gray-600 font-medium">100% – 85%</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-bold">4</span>
+                            <span class="text-gray-600 font-medium">84% – 70%</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full font-bold">3</span>
+                            <span class="text-gray-600 font-medium">69% – 50%</span>
+                        </li>
+                        <li class="flex justify-between items-center">
+                            <span class="bg-red-100 text-red-700 px-3 py-1 rounded-full font-bold">2</span>
+                            <span class="text-gray-600 font-medium">менее 50%</span>
+                        </li>
+                    </ul>
+                    <button onclick="toggleCriteria()" class="mt-6 w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-lg transition">
+                        Закрыть
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- ОТКЛЮЧЕНИЕ СКРОЛЛИНГА СТРЕЛКАМИ ---
+        window.addEventListener("keydown", function(e) {
+            if(["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+                e.preventDefault();
+            }
+        }, false);
+
+        // --- ПОЛНОЭКРАННЫЙ РЕЖИМ И МАСШТАБИРОВАНИЕ ---
+        function toggleFullscreen() {
+            const elem = document.documentElement;
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen();
+                } else if (elem.webkitRequestFullscreen) { /* Safari */
+                    elem.webkitRequestFullscreen();
+                } else if (elem.msRequestFullscreen) { /* IE11 */
+                    elem.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) { /* Safari */
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { /* IE11 */
+                    document.msExitFullscreen();
+                }
+            }
+        }
+
+        function scaleGame() {
+            const container = document.getElementById('game-container');
+            const content = document.getElementById('game-content');
+            if (document.fullscreenElement) {
+                // Если экран огромный, слегка увеличиваем масштаб контента для идеальной четкости
+                const scale = Math.min(window.innerWidth / 1024, window.innerHeight / 768);
+                content.style.transform = `scale(${scale > 1.2 ? 1.2 : scale})`;
+            } else {
+                content.style.transform = `scale(1)`;
+            }
+        }
+        window.addEventListener('resize', scaleGame);
+        document.addEventListener('fullscreenchange', scaleGame);
+
+        // --- ДАННЫЕ ИГРЫ ---
+        const gameData = [
+            { owner: "I", label: "I (Я)", item: "🍎", name: "apple", correct: "my", sentence: "This is ___ apple." },
+            { owner: "You", label: "You (Ты)", item: "🍌", name: "banana", correct: "your", sentence: "This is ___ banana." },
+            { owner: "He", label: "He (Он)", item: "🍞", name: "bread", correct: "his", sentence: "This is ___ bread." },
+            { owner: "She", label: "She (Она)", item: "🥛", name: "milk", correct: "her", sentence: "This is ___ milk." },
+            { owner: "Cat", label: "Cat (Оно)", item: "🐟", name: "fish", correct: "its", sentence: "This is ___ fish." },
+            { owner: "We", label: "We (Мы)", item: "🎂", name: "cake", correct: "our", sentence: "This is ___ cake." },
+            { owner: "They", label: "They (Они)", item: "🍕", name: "pizza", correct: "their", sentence: "This is ___ pizza." },
+            { owner: "Boy", label: "Boy (Он)", item: "🧃", name: "juice", correct: "his", sentence: "This is ___ juice." },
+            { owner: "Girl", label: "Girl (Она)", item: "🍫", name: "chocolate", correct: "her", sentence: "This is ___ chocolate." },
+            { owner: "Dog", label: "Dog (Оно)", item: "🥩", name: "meat", correct: "its", sentence: "This is ___ meat." },
+            { owner: "Friends", label: "Friends (Мы)", item: "🍪", name: "cookies", correct: "our", sentence: "These are ___ cookies." },
+            { owner: "Kids", label: "Kids (Они)", item: "🍬", name: "candy", correct: "their", sentence: "These are ___ candies." },
+            { owner: "Dad", label: "Dad (Он)", item: "☕", name: "coffee", correct: "his", sentence: "This is ___ coffee." },
+            { owner: "Mom", label: "Mom (Она)", item: "🍵", name: "tea", correct: "her", sentence: "This is ___ tea." },
+            { owner: "Me", label: "I (Я)", item: "🍊", name: "orange", correct: "my", sentence: "This is ___ orange." }
+        ];
+
+        const allPronouns = ["my", "your", "his", "her", "its", "our", "their"];
+        
+        const charEmojis = {
+            "I": "😊", "Me": "😊", "You": "🫵",
+            "He": "👦", "Boy": "👦", "Dad": "👨",
+            "She": "👧", "Girl": "👧", "Mom": "👩",
+            "Cat": "🐈", "Dog": "🐕",
+            "We": "👨‍👩‍👧", "Friends": "👯",
+            "They": "👥", "Kids": "👫"
+        };
+
+        // --- ВСТАВЛЯТЬ ССЫЛКИ НА АУДИО ИЗ GITHUB PAGES СЮДА ---
+        const sounds = {
+            wrong: new Audio('https://george-stone-pax.github.io/my-game-assets/dodgeball.mp3'),
+            correct: new Audio('https://george-stone-pax.github.io/my-game-assets/rightanswer-95219.mp3'),
+            bgm: null 
+        };
+
+        const bgmTracks = [
+            'https://george-stone-pax.github.io/my-game-assets/Aylex%20-%20Back%20To%20Life%20(freetouse.com).mp3',
+            'https://george-stone-pax.github.io/my-game-assets/Aylex%20-%20Adrenaline%20Drive%20(freetouse.com).mp3',
+            'https://george-stone-pax.github.io/my-game-assets/Aylex%20-%20Off%20Road%20(freetouse.com).mp3',
+            'https://george-stone-pax.github.io/gamesnew/My_music1.mp3',
+            'https://george-stone-pax.github.io/gamesnew/My_music2.mp3',
+            'https://george-stone-pax.github.io/gamesnew/My_music3.mp3',
+            'https://george-stone-pax.github.io/gamesnew/My_music4.mp3',
+            'https://george-stone-pax.github.io/gamesnew/My_music5.mp3',
+            'https://george-stone-pax.github.io/gamesnew/My_music6.mp3',
+            'https://george-stone-pax.github.io/gamesnew/My_music7.mp3'
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questions = [];
+        let isProcessing = false;
+        const totalQuestions = 15;
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function initAudio() {
+            const randomTrack = bgmTracks[Math.floor(Math.random() * bgmTracks.length)];
+            sounds.bgm = new Audio(randomTrack);
+            sounds.bgm.loop = true;
+            sounds.bgm.volume = 0.3;
+            
+            document.getElementById('volume-slider').addEventListener('input', (e) => {
+                if(sounds.bgm) sounds.bgm.volume = e.target.value;
+            });
+        }
+
+        // Блокировка меню до изучения теории
+        function toggleTheory() {
+            const screen = document.getElementById('theory-screen');
+            screen.classList.toggle('hidden');
+        }
+
+        function unlockStart() {
+            toggleTheory();
+            const btn = document.getElementById('start-btn');
+            btn.disabled = false;
+            btn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed', 'border-gray-400');
+            btn.classList.add('bg-yellow-400', 'hover:bg-yellow-500', 'text-white', 'border-yellow-600', 'transform', 'transition', 'active:scale-95');
+            btn.innerHTML = "Открыть магазин ▶";
+        }
+
+        function startGame() {
+            if (!sounds.bgm) initAudio();
+            sounds.bgm.play().catch(e => console.log("Audio play failed interaction required"));
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            document.getElementById('game-ui').classList.remove('hidden');
+            document.getElementById('game-ui').classList.add('flex');
+
+            questions = shuffle([...gameData]).slice(0, totalQuestions);
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScoreUI();
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isProcessing = false;
+            const q = questions[currentQuestionIndex];
+            
+            document.getElementById('char-icon').innerText = charEmojis[q.owner] || "👤";
+            document.getElementById('char-label').innerText = q.label;
+            document.getElementById('item-icon').innerText = q.item;
+            
+            const sentenceHTML = q.sentence.replace('___', '<span class="inline-block px-4 py-1 mx-2 border-b-4 border-dashed border-yellow-400 text-yellow-500 bg-yellow-50 rounded">?</span>');
+            document.getElementById('sentence-text').innerHTML = sentenceHTML;
+
+            const distractors = allPronouns.filter(p => p !== q.correct);
+            const shuffledDistractors = shuffle(distractors).slice(0, 3);
+            const options = shuffle([q.correct, ...shuffledDistractors]);
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = `price-tag h-24 text-4xl font-bold text-slate-700 rounded-xl flex items-center justify-center cursor-pointer hover:text-yellow-600`;
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('question-display').innerText = currentQuestionIndex + 1;
+            document.getElementById('total-display').innerText = questions.length;
+        }
+
+        function checkAnswer(selected, btnElement) {
+            if (isProcessing) return;
+            isProcessing = true;
+
+            const q = questions[currentQuestionIndex];
+            const isCorrect = selected === q.correct;
+            const feedbackEl = document.getElementById('feedback');
+            const feedbackIcon = document.getElementById('feedback-icon');
+
+            if (isCorrect) {
+                sounds.correct.currentTime = 0;
+                sounds.correct.play();
+
+                score++;
+                btnElement.style.backgroundColor = '#86efac'; 
+                btnElement.style.borderColor = '#22c55e';
+                
+                document.getElementById('sentence-text').innerHTML = q.sentence.replace('___', `<span class="text-green-600 font-extrabold border-b-4 border-green-500 px-2">${q.correct}</span>`);
+                
+                feedbackIcon.innerText = "✅";
+                feedbackEl.style.opacity = "1";
+                feedbackEl.querySelector('div').classList.add('animate-bounce-in');
+
+                updateScoreUI();
+
+                setTimeout(() => {
+                    feedbackEl.style.opacity = "0";
+                    feedbackEl.querySelector('div').classList.remove('animate-bounce-in');
+                    advanceQuestion();
+                }, 1500);
+
+            } else {
+                sounds.wrong.currentTime = 0;
+                sounds.wrong.play();
+
+                btnElement.classList.add('animate-shake');
+                btnElement.style.backgroundColor = '#fca5a5'; 
+                btnElement.style.borderColor = '#ef4444';
+                
+                document.getElementById('sentence-text').innerHTML = q.sentence.replace('___', `<span class="text-red-500 font-extrabold line-through decoration-2 px-1">${selected}</span> <span class="text-green-600 font-extrabold px-1">${q.correct}</span>`);
+
+                feedbackIcon.innerText = "❌";
+                feedbackEl.style.opacity = "1";
+
+                updateScoreUI();
+
+                // Показ окна объяснения после проигрывания звука и анимации
+                setTimeout(() => {
+                    feedbackEl.style.opacity = "0";
+                    showExplanation(selected, q);
+                }, 1000);
+            }
+        }
+
+        // Логика объяснения при неправильном ответе
+        function showExplanation(selected, q) {
+            const explModal = document.getElementById('explanation-modal');
+            const explText = document.getElementById('explanation-text');
+            
+            explText.innerHTML = `
+                Ты выбрал(а) <b>${selected}</b>, но правильный ответ — <b class="text-green-600">${q.correct}</b>.<br><br>
+                <b>Почему так?</b><br>
+                Здесь у нас <b>${q.label}</b>.<br>
+                По правилу слово <b>${q.owner}</b> заменяется на притяжательное местоимение <b>${q.correct}</b>!
+            `;
+            explModal.classList.remove('hidden');
+        }
+
+        function closeExplanation() {
+            document.getElementById('explanation-modal').classList.add('hidden');
+            advanceQuestion();
+        }
+
+        function advanceQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-display').innerText = score;
+        }
+
+        function endGame() {
+            document.getElementById('game-ui').classList.add('hidden');
+            document.getElementById('game-ui').classList.remove('flex');
+            document.getElementById('end-screen').classList.remove('hidden');
+
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('final-score').innerText = percentage;
+
+            let grade = 2;
+            let emoji = "😢";
+            let colorClass = "text-red-500";
+
+            if (percentage >= 85) {
+                grade = 5;
+                emoji = "🤩";
+                colorClass = "text-green-500";
+            } else if (percentage >= 70) {
+                grade = 4;
+                emoji = "🙂";
+                colorClass = "text-blue-500";
+            } else if (percentage >= 50) {
+                grade = 3;
+                emoji = "😐";
+                colorClass = "text-yellow-500";
+            }
+
+            const gradeEl = document.getElementById('final-grade');
+            gradeEl.innerText = grade;
+            gradeEl.className = `font-bold ${colorClass}`;
+            document.getElementById('final-emoji').innerText = emoji;
+
+            // Логика отображения секретного слова
+            const secretBtn = document.getElementById('secret-word-btn');
+            if (grade === 5) {
+                secretBtn.classList.remove('hidden');
+                // Сбрасываем кнопку, если пользователь играет повторно
+                secretBtn.innerHTML = "Показать СЕКРЕТНОЕ СЛОВО 🤫";
+                secretBtn.className = "w-full bg-purple-500 hover:bg-purple-600 text-white text-lg font-bold py-3 rounded-xl shadow-lg transition transform active:scale-95 border-b-4 border-purple-700 mt-2";
+                secretBtn.onclick = showSecret; 
+            } else {
+                secretBtn.classList.add('hidden');
+            }
+        }
+
+        function showSecret() {
+            const btn = document.getElementById('secret-word-btn');
+            btn.innerHTML = "✨ Rainbow - радуга ✨";
+            btn.className = "w-full bg-pink-500 text-white text-xl font-bold py-3 rounded-xl shadow-lg border-b-4 border-pink-700 mt-2 cursor-default";
+            btn.onclick = null; // Отключаем клик после нажатия
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function toggleCriteria() {
+            const modal = document.getElementById('criteria-modal');
+            modal.classList.toggle('hidden');
+        }
+    </script>
+</body>
+</html>
