@@ -114,27 +114,6 @@
 </head>
 <body>
 
-    <script>
-        // ЗАЩИТА СТЕПИК
-        (function() {
-            const allowedDomains = ['stepik.org', 'welcome.stepik.org'];
-            const referrer = document.referrer;
-            const isInsideStepik = allowedDomains.some(domain => referrer.includes(domain));
-            
-            // Если нужно тестировать у себя на компьютере локально, можно закомментировать этот блок:
-            if (!isInsideStepik && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1" && window.location.hostname !== "") {
-                document.body.innerHTML = `
-                    <div style="background:#000; color:#fff; height:100vh; display:flex;
-                                flex-direction:column; align-items:center; justify-content:center;
-                                font-family:sans-serif; text-align:center; padding:20px;">
-                        <h1>⛔️ Доступ ограничен</h1>
-                        <p>Эта игра — часть платного курса. <br>
-                        Пожалуйста, вернитесь к обучению на Stepik.</p>
-                        <a href="https://stepik.org" style="color:#4ade80;">Перейти к курсу</a>
-                    </div>`;
-                window.stop();
-            }
-        })();
     </script>
 
     <button onclick="toggleFullscreen()" class="absolute top-4 right-4 z-50 bg-white/80 hover:bg-white text-3xl p-3 rounded-full shadow-lg backdrop-blur-sm transition border-2 border-slate-200">
@@ -668,3 +647,4 @@
     </script>
 </body>
 </html>
+
